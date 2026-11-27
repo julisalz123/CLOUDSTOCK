@@ -94,7 +94,7 @@ router.get('/automatch', auth, async (req, res) => {
 
     res.json({ matches, total: matches.length });
   } catch (err) {
-    console.error('Error en automatch:', err);
+    console.error('Error en automatch:', err.response?.status || '', err.response?.data?.message || err.message);
     res.status(500).json({ error: 'Error al buscar matches automáticos' });
   }
 });

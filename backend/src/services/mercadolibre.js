@@ -169,8 +169,19 @@ async function getSellerItems(userId) {
     }
     for (const chunk of chunks) {
       await sleep(500);
-      const ids = chunk.join(',');
-      const { data: details } = await client.get(`/items?ids=${ids}&attributes=id,title,seller_custom_field,available_quantity,variations`);
+      // MELI dio de baja la consulta múltiple /items?ids= (403 ResourceDeprecated): se trae cada item por separado
+      const details = [];
+      for (const itemId of chunk) {
+        try {
+          const { data: body } = await client.get(`/items/${itemId}`, {
+            params: { attributes: 'id,title,seller_custom_field,available_quantity,variations' },
+          });
+          details.push({ code: 200, body });
+        } catch (e) {
+          console.log('Error trayendo item', itemId, e.response?.status || e.message);
+        }
+        await sleep(100);
+      }
       for (const item of details) {
         if (item.code === 200 && item.body) {
           let sku = item.body.seller_custom_field || null;
